@@ -1,0 +1,184 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  SUPER_ADMIN
+  FRANCHISE_ADMIN
+  TEACHER
+  PARENT
+  STUDENT
+  FINANCE_OFFICER
+}
+
+enum AssessmentType {
+  THEORY
+  MCQ
+  PRACTICAL_VIDEO
+  PSYCHOLOGY
+}
+
+model User {
+  id            String    @id @default(uuid())
+  email         String    @unique
+  name          String?
+  role          Role      @default(STUDENT)
+  password      String?    // Hash for credentials auth
+  avatarUrl     String?
+  franchiseId   String?
+  franchise     Franchise? @relation(fields: [franchiseId], references: [id])
+  xp            Int       @default(0)
+  level         Int       @default(1)
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  
+  submissions   AssessmentSubmission[]
+  orders        Order[]
+  badges        UserBadge[]
+}
+
+model Franchise {
+  id            String    @id @default(uuid())
+  name          String
+  location      String
+  adminId       String    @unique // Link to a User who is the admin
+  users         User[]
+  finances      FinanceRecord[]
+  createdAt     DateTime  @default(now())
+}
+
+model Course {
+  id            String    @id @default(uuid())
+  title         String
+  description   String?
+  thumbnail     String?
+  category      String
+  modules       Module[]
+  published     Boolean   @default(false)
+  createdAt     DateTime  @default(now())
+}
+
+model Module {
+  id            String    @id @default(uuid())
+  title         String
+  description   String?
+  courseId      String
+  course        Course    @relation(fields: [courseId], references: [id])
+  lessons       Lesson[]
+  assessments   Assessment[]
+  order         Int
+}
+
+model Lesson {
+  id            String    @id @default(uuid())
+  title         String
+  content       String?   // Markdown or HTML
+  videoUrl      String?
+  pdfUrl        String?
+  moduleId      String
+  module        Module    @relation(fields: [moduleId], references: [id])
+  order         Int
+}
+
+model Assessment {
+  id            String    @id @default(uuid())
+  title         String
+  type          AssessmentType
+  moduleId      String
+  module        Module    @relation(fields: [moduleId], references: [id])
+  maxScore      Int
+  rubric        String?   // Markdown rubric for evaluators
+  questions     Question[]
+  submissions   AssessmentSubmission[]
+}
+
+model Question {
+  id            String    @id @default(uuid())
+  text          String
+  options       String[]  // JSON array for MCQ options
+  correctAnswer String?   // For automated grading
+  points        Int
+  assessmentId  String
+  assessment    Assessment @relation(fields: [assessmentId], references: [id])
+}
+
+model AssessmentSubmission {
+  id            String    @id @default(uuid())
+  userId        String
+  user          User      @relation(fields: [userId], references: [id])
+  assessmentId  String
+  assessment    Assessment @relation(fields: [assessmentId], references: [id])
+  score         Int?
+  videoUrl      String?   // For practical video upload
+  answers       Json?     // Stored answers
+  feedback      String?   // Evaluator feedback
+  status        String    // PENDING, GRADED
+  gradedBy      String?   // Evaluator ID
+  createdAt     DateTime  @default(now())
+}
+
+model Badge {
+  id            String    @id @default(uuid())
+  name          String
+  icon          String
+  description   String
+  userBadges    UserBadge[]
+}
+
+model UserBadge {
+  userId        String
+  user          User      @relation(fields: [userId], references: [id])
+  badgeId       String
+  badge         Badge     @relation(fields: [badgeId], references: [id])
+  awardedAt     DateTime  @default(now())
+
+  @@id([userId, badgeId])
+}
+
+model Product {
+  id            String    @id @default(uuid())
+  name          String
+  description   String
+  price         Decimal
+  image         String
+  category      String    // Books, Uniforms, Material
+  stock         Int
+  orders        OrderItem[]
+  createdAt     DateTime  @default(now())
+}
+
+model Order {
+  id            String    @id @default(uuid())
+  userId        String
+  user          User      @relation(fields: [userId], references: [id])
+  total         Decimal
+  status        String    // PENDING, PAID, SHIPPED
+  items         OrderItem[]
+  createdAt     DateTime  @default(now())
+}
+
+model OrderItem {
+  id            String    @id @default(uuid())
+  orderId       String
+  order         Order     @relation(fields: [orderId], references: [id])
+  productId     String
+  product       Product   @relation(fields: [productId], references: [id])
+  quantity      Int
+  price         Decimal
+}
+
+model FinanceRecord {
+  id            String    @id @default(uuid())
+  franchiseId   String
+  franchise     Franchise @relation(fields: [franchiseId], references: [id])
+  type          String    // FEE, ROYALTY, EXPENSE
+  amount        Decimal
+  date          DateTime
+  description   String?
+  invoiceUrl    String?
+  status        String    // PAID, PENDING
+}
