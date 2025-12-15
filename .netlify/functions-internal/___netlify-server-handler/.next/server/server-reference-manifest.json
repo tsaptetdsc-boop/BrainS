@@ -1,0 +1,36 @@
+{
+  "node": {
+    "000b7e07ab9a9c78f83bde5df50770aff46cb7290d": {
+      "workers": {
+        "app/(auth)/login/page": {
+          "moduleId": 87685,
+          "async": false,
+          "exportedName": "$$RSC_SERVER_ACTION_1",
+          "filename": "lib/auth.ts"
+        }
+      },
+      "layer": {
+        "app/(auth)/login/page": "rsc"
+      },
+      "filename": "lib/auth.ts",
+      "exportedName": "$$RSC_SERVER_ACTION_1"
+    },
+    "40fcfcf6e4f207bd774abdb2ef7ec3563a5fe6c26b": {
+      "workers": {
+        "app/(auth)/login/page": {
+          "moduleId": 87685,
+          "async": false,
+          "exportedName": "$$RSC_SERVER_ACTION_0",
+          "filename": "lib/auth.ts"
+        }
+      },
+      "layer": {
+        "app/(auth)/login/page": "rsc"
+      },
+      "filename": "lib/auth.ts",
+      "exportedName": "$$RSC_SERVER_ACTION_0"
+    }
+  },
+  "edge": {},
+  "encryptionKey": "CPRHOE5JxB2e4tjcIyO/EsC6bX7HLMZEylBvh+bD6Yo="
+}
